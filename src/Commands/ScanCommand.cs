@@ -8,10 +8,11 @@ using MediaLibrary.Business.Items;
 using MediaLibrary.Extensions;
 using MediaLibrary.Extensions.Services;
 using MediaLibrary.Commands.Base;
+using System.Diagnostics;
 
 namespace MediaLibrary.Commands;
 
-public class ScanCommand : MediaCommand<ScanCommandSettings>
+public partial class ScanCommand : MediaCommand<ScanCommandSettings>
 {
   [Flags]
   private enum ScanItemMask
@@ -90,6 +91,7 @@ public class ScanCommand : MediaCommand<ScanCommandSettings>
         {
           Title = new EpisodeTitle(match.GetTitle<EpisodeItem>()),
           Position = match.GetPosition<EpisodeItem>(),
+          AudioTracks = [],
           Path = path
         };
       }
@@ -106,6 +108,7 @@ public class ScanCommand : MediaCommand<ScanCommandSettings>
         return new MovieItem
         {
           Title = match.GetTitle<MovieItem>(),
+          AudioTracks = [],
           Path = path
         };
       }
@@ -215,6 +218,7 @@ public class ScanCommand : MediaCommand<ScanCommandSettings>
                     {
                       Title = episode.Title,
                       Path = episode.Path,
+                      AudioTracks = episode.AudioTracks,
                       Position = ItemPosition.UpdatePosition(
                         ItemPosition.UpdateGroup(episode.Position, _position.GetPosition()),
                         (ulong)(index + 1))

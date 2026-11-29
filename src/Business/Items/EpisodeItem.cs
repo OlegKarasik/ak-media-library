@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace MediaLibrary.Business.Items;
 
 [DebuggerDisplay($"{{{nameof(Title)}}}")]
-public class EpisodeItem : Item<FilePath>, IComparable<EpisodeItem>
+public class EpisodeItem : VideoItem, IComparable<EpisodeItem>
 {
   public required EpisodeTitle Title
   { 

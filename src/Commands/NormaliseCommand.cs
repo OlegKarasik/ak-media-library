@@ -148,6 +148,7 @@ public partial class NormaliseCommand : MediaCommand<NormaliseCommandSettings>
           {
             Title = episode.Title,
             Position = episode.Position,
+            AudioTracks = episode.AudioTracks,
             Path = new FilePath(Path.Combine(directory, $"{episode.Path.Name}{episode.Path.Extension}"))
           })
         ]
@@ -195,6 +196,7 @@ public partial class NormaliseCommand : MediaCommand<NormaliseCommandSettings>
       {
         Title = episode.Title,
         Position = episode.Position,
+        AudioTracks = episode.AudioTracks,
         Path = new FilePath(Path.Combine(episode.Path.Directory, $"{name}{episode.Path.Extension}"))
       };
     }
