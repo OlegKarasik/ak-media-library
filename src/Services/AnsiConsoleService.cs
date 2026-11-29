@@ -86,6 +86,11 @@ public static class AnsiConsoleExtensions
     {
       this.original.Write(renderable);
     }
+
+    public void WriteAnsi(Action<AnsiWriter> action)
+    {
+      this.original.WriteAnsi(action);
+    }
   }
 
   extension(AnsiConsole)
