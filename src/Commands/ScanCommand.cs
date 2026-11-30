@@ -8,7 +8,6 @@ using MediaLibrary.Business.Items;
 using MediaLibrary.Extensions;
 using MediaLibrary.Extensions.Services;
 using MediaLibrary.Commands.Base;
-using System.Diagnostics;
 
 namespace MediaLibrary.Commands;
 
@@ -52,6 +51,10 @@ public partial class ScanCommand : MediaCommand<ScanCommandSettings>
       this.EpisodeFound++;
     }
   }
+
+  private readonly ScanCommandItemExtension[] extensions = [
+    new ScanCommandVideoItemExtensionMattroska()
+  ];
 
   private readonly ScanCommandStatistics statistics;
   private readonly ScanCommandOptions options;
@@ -340,11 +343,68 @@ public partial class ScanCommand : MediaCommand<ScanCommandSettings>
             async () => 
             {
               ctx.Status("Scanning...");
+
               // Scan library directory
               //
               var index = this.ScanIndex(settings.Library);
-              
+
+              // Processing extensions
+              ctx.Status("Processing extensions...");
+
+              foreach (var extension in this.extensions)
+              {
+                switch (extension)
+                {
+                  case ScanCommandVideoItemExtension v:
+                    var predicate = await v.InitialiseAsync(cancellationToken);
+                    if (predicate is not null)
+                    {
+                      await Parallel.ForAsync(0, index.Movies.Length,
+                        async (i, cancellationToken) => 
+                        {
+                          var movie = index.Movies[i];
+
+                          if (predicate.Match(movie))
+                          {
+                            var result = await v.GetExtendedInformationAsync(movie, cancellationToken);
+                            index.Movies[i] = new MovieItem
+                            {
+                              Title = movie.Title,
+                              Path = movie.Path,
+                              AudioTracks = result.AudioTracks
+                            };
+                          }
+                        });
+                      foreach (var show in index.Shows)
+                      {
+                        foreach (var season in show.Seasons)
+                        {
+                          await Parallel.ForAsync(0, season.Episodes.Length, 
+                            async (i, cancellationToken) =>
+                            {
+                              var episode = season.Episodes[i];
+
+                              if (predicate.Match(episode))
+                              {
+                                var result = await v.GetExtendedInformationAsync(episode, cancellationToken);
+                                season.Episodes[i] = new EpisodeItem
+                                {
+                                  Title = episode.Title,
+                                  Path = episode.Path,
+                                  Position = episode.Position,
+                                  AudioTracks = result.AudioTracks
+                                };
+                              }
+                            });
+                        }
+                      }
+                    }
+                    break;
+                }
+              }
+
               ctx.Status("Saving...");
+              
               // Save index file
               //
               await SaveAsync(index, index.Path);
