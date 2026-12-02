@@ -5,7 +5,22 @@ namespace MediaLibrary.Business.Items;
 [DebuggerDisplay($"{{{nameof(Title)}}}")]
 public class AudioTrackItem : Item, IComparable<AudioTrackItem>
 {
+  public required ulong Id
+  {
+    get; init;
+  }
+
+  public required ulong Position
+  {
+    get; init;
+  }
+
   public required string Title
+  {
+    get; init;
+  }
+
+  public required string Language
   {
     get; init;
   }
@@ -16,7 +31,14 @@ public class AudioTrackItem : Item, IComparable<AudioTrackItem>
     {
       return 1;
     }
-    return StringComparer.OrdinalIgnoreCase.Compare(this.Title, other.Title);
+
+    var result = this.Position.CompareTo(other.Position);
+    if (result == 0)
+    {
+      result = StringComparer.OrdinalIgnoreCase.Compare(this.Title, other.Title);
+    }
+
+    return result;
   }
 }
 

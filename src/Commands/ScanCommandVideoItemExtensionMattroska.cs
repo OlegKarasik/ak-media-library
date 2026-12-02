@@ -16,6 +16,9 @@ public class ScanCommandVideoItemExtensionMattroska : ScanCommandVideoItemExtens
         [JsonPropertyName("uid")]
         public ulong Id { get; set; }
 
+        [JsonPropertyName("number")]
+        public ulong Position { get; set; }
+
         [JsonPropertyName("track_name")]
         public string Name { get; set; } = string.Empty;
 
@@ -59,10 +62,14 @@ public class ScanCommandVideoItemExtensionMattroska : ScanCommandVideoItemExtens
         return new ScanCommandVideoItemExtendedInformation
         {
           AudioTracks = information.Tracks
+            .Where(i => string.Equals(i.Type, "audio", StringComparison.OrdinalIgnoreCase))
             .Select(
               i => new AudioTrackItem
               {
-                Title = i.Properties.Name
+                Id = i.Properties.Id,
+                Position = i.Properties.Position,
+                Title = i.Properties.Name,
+                Language = i.Properties.Language
               })
             .ToArray()
         };
@@ -83,11 +90,11 @@ public class ScanCommandVideoItemExtensionMattroska : ScanCommandVideoItemExtens
       {
         track.Properties.Name = "Video";
       }
-      if (track.Properties.Name is null)
+      if (string.IsNullOrWhiteSpace(track.Properties.Name))
       {
         track.Properties.Name = "Undefined";
       }
-      if (track.Properties.Language is null)
+      if (string.IsNullOrWhiteSpace(track.Properties.Language))
       {
         track.Properties.Language = "und";
       }
