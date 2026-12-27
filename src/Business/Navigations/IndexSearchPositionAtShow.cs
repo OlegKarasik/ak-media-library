@@ -10,7 +10,7 @@ public class IndexSearchPositionAtShow : IndexSearchPosition
   {
     get
     {
-      var season = Array.Find(this.show.Seasons, i => i.Title == key);
+      var season = Array.Find(this.show.Seasons, i => $"{i.Title} {i.Position.GetPosition()}" == key);
       return season is not null
         ? new IndexSearchPositionAtSeason(season) 
         : new IndexSearchPositionAtEmpty();

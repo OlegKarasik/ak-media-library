@@ -1,5 +1,6 @@
 ﻿using Spectre.Console.Cli;
 
+using System;
 using MediaLibrary.Commands;
 using MediaLibrary.Extensions.Services;
 using Microsoft.Extensions.DependencyInjection;

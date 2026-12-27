@@ -65,7 +65,7 @@ public class IndexSearchRequest
 
     if (values.Length == 0)
     {
-      throw new ArgumentException("The navigation query must include a root and path (for instance, 'Shows/Boston Legal')");
+      throw new ArgumentException("The navigation query must include a root and path (for instance, 'Shows::Boston Legal')");
     }
     if (!Enum.TryParse<IndexSearchRoot>(values[0], out var root))
     {
