@@ -403,11 +403,11 @@ public partial class ScanCommand : MediaCommand<ScanCommandSettings>
                 }
               }
 
-              ctx.Status("Saving...");
-              
-              // Save index file
-              //
-              await SaveAsync(index, index.Path);
+              if (!settings.DryRun)
+              {
+                ctx.Status("Saving...");
+                await SaveAsync(index, index.Path);
+              }
             });
 
           if (this.statistics.HasFound)
@@ -424,11 +424,19 @@ public partial class ScanCommand : MediaCommand<ScanCommandSettings>
 
             AnsiConsole.Write(new Rule());
             AnsiConsole.MarkupLineInterpolated($"[[[Green]S[/]]]: Found - [Underline]{this.statistics.Found}[/], Elapsed - [Underline]{measurement.Elapsed}[/].");
-            AnsiConsole.MarkupLineInterpolated($"[[[Green]S[/]]]: The index is [Underline]updated[/].");
           }
           else
           {
             AnsiConsole.MarkupLineInterpolated($"[[[Green]S[/]]]: Found - [Underline]None[/], Elapsed - [Underline]{measurement.Elapsed}[/].");
+          }
+
+          if (settings.DryRun)
+          {
+            AnsiConsole.MarkupLineInterpolated($"[[[Green]S[/]]]: Dry run. The index was not written.");
+          }
+          else if (this.statistics.HasFound)
+          {
+            AnsiConsole.MarkupLineInterpolated($"[[[Green]S[/]]]: The index is [Underline]updated[/].");
           }
         });
 
